@@ -38,6 +38,36 @@ export type Database = {
         }
         Relationships: []
       }
+      business_hours: {
+        Row: {
+          created_at: string
+          open_time: string
+          is_open: boolean
+          close_time: string
+          slot_interval_minutes: number
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          created_at?: string
+          open_time?: string
+          is_open?: boolean
+          close_time?: string
+          slot_interval_minutes?: number
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          open_time?: string
+          is_open?: boolean
+          close_time?: string
+          slot_interval_minutes?: number
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           created_at: string
@@ -111,6 +141,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      schedule_exceptions: {
+        Row: {
+          created_at: string
+          exception_date: string
+          open_time: string | null
+          is_open: boolean
+          close_time: string | null
+          note: string | null
+          slot_interval_minutes: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          exception_date: string
+          open_time?: string | null
+          is_open?: boolean
+          close_time?: string | null
+          note?: string | null
+          slot_interval_minutes?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          exception_date?: string
+          open_time?: string | null
+          is_open?: boolean
+          close_time?: string | null
+          note?: string | null
+          slot_interval_minutes?: number | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       services: {
         Row: {

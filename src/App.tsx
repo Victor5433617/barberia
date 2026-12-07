@@ -12,6 +12,7 @@ import Reservations from "./pages/admin/Reservations";
 import ServicesManagement from "./pages/admin/ServicesManagement";
 import Clients from "./pages/admin/Clients";
 import WorkRegistry from "./pages/admin/WorkRegistry";
+import Schedule from "./pages/admin/Schedule";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/admin/services" element={<ServicesManagement />} />
           <Route path="/admin/clients" element={<Clients />} />
           <Route path="/admin/work-registry" element={<WorkRegistry />} />
+          <Route path="/admin/schedule" element={<Schedule />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

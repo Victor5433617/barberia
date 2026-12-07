@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, DollarSign, Package, LogOut, Scissors } from "lucide-react";
+import { Calendar, Clock, DollarSign, Package, LogOut, Scissors } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 const Dashboard = () => {
@@ -156,6 +156,15 @@ const Dashboard = () => {
           >
             <DollarSign className="h-5 w-5 md:h-6 md:w-6" />
             <span>Registro de Trabajos</span>
+          </Button>
+
+          <Button
+            onClick={() => navigate("/admin/schedule")}
+            variant="outline"
+            className="h-20 md:h-24 text-base md:text-lg flex-col md:flex-row gap-2"
+          >
+            <Clock className="h-5 w-5 md:h-6 md:w-6" />
+            <span>Gestionar Horarios de Reserva</span>
           </Button>
         </div>
       </main>

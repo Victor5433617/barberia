@@ -12,6 +12,12 @@ import { format, startOfDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { MobileNav } from "@/components/MobileNav";
 import heroImage from "@/assets/hero-barbershop-real.jpg";
+import {
+  getDaySchedule,
+  getSlotsForDate,
+  useBusinessHours,
+  useScheduleExceptions,
+} from "@/lib/schedule";
 
 const Booking = () => {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
@@ -20,10 +26,19 @@ const Booking = () => {
   const [clientPhone, setClientPhone] = useState("");
   const queryClient = useQueryClient();
 
-  const timeSlots = [
-   "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", 
-    "14:00", "15:00", "16:00", "17:00", "18:00", "19:00","20:00"
-  ];
+  const { data: businessHours, isLoading: loadingHours } = useBusinessHours();
+  const { data: exceptions, isLoading: loadingExceptions } = useScheduleExceptions();
+  const loadingSchedule = loadingHours || loadingExceptions;
+
+  const daySchedule = selectedDate ? getDaySchedule(selectedDate, businessHours, exceptions) : undefined;
+  const timeSlots = selectedDate && daySchedule ? getSlotsForDate(daySchedule, selectedDate) : [];
+
+  const isDateClosed = (date: Date) => !getDaySchedule(date, businessHours, exceptions).isOpen;
+
+  const handleSelectDate = (date: Date | undefined) => {
+    setSelectedDate(date);
+    setSelectedTime(undefined);
+  };
 
   const { data: reservations } = useQuery({
     queryKey: ["reservations", selectedDate],
@@ -44,6 +59,13 @@ const Booking = () => {
     mutationFn: async () => {
       if (!selectedDate || !selectedTime || !clientName) {
         throw new Error("Por favor completa todos los campos");
+      }
+      const currentSlots = getSlotsForDate(
+        getDaySchedule(selectedDate, businessHours, exceptions),
+        selectedDate,
+      );
+      if (!currentSlots.includes(selectedTime)) {
+        throw new Error("Ese horario ya no está disponible. Elegí otro.");
       }
 
       const { error } = await supabase
@@ -112,9 +134,10 @@ const Booking = () => {
             <CardContent className="flex justify-center">
               <Calendar
                 mode="single"
+                locale={es}
                 selected={selectedDate}
-                onSelect={setSelectedDate}
-                disabled={(date) => startOfDay(date) < startOfDay(new Date())}
+                onSelect={handleSelectDate}
+                disabled={(date) => startOfDay(date) < startOfDay(new Date()) || isDateClosed(date)}
                 className="rounded-md border border-border"
               />
             </CardContent>
@@ -130,7 +153,24 @@ const Booking = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {selectedDate ? (
+              {!selectedDate ? (
+                <p className="text-center text-muted-foreground py-8 text-sm md:text-base">
+                  Selecciona una fecha para ver los horarios
+                </p>
+              ) : loadingSchedule ? (
+                <div className="flex justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              ) : timeSlots.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8 text-sm md:text-base">
+                  {daySchedule?.isOpen
+                    ? "No quedan horarios disponibles para este día"
+                    : "La barbería está cerrada este día"}
+                  {daySchedule?.note && (
+                    <span className="block mt-2 text-xs">{daySchedule.note}</span>
+                  )}
+                </p>
+              ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-3">
                   {timeSlots.map((time) => {
                     const isBooked = bookedTimes.includes(time);
@@ -153,10 +193,6 @@ const Booking = () => {
                     );
                   })}
                 </div>
-              ) : (
-                <p className="text-center text-muted-foreground py-8 text-sm md:text-base">
-                  Selecciona una fecha para ver los horarios
-                </p>
               )}
             </CardContent>
           </Card>
